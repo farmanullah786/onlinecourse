@@ -1,0 +1,103 @@
+{% load django_bootstrap5 %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Courses - Learning Portal</title>
+    {% bootstrap_css %}
+    {% bootstrap_javascript %}
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: #f1f5f9;
+            min-height: 100vh;
+            padding-bottom: 5rem;
+        }
+        .portal-header {
+            padding: 4rem 0 2rem 0;
+            text-align: center;
+        }
+        .header-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px 0 rgba(0, 0, 0, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .glass-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(16, 185, 129, 0.4);
+            box-shadow: 0 15px 40px rgba(16, 185, 129, 0.15);
+        }
+        .btn-gradient-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 10px 24px;
+            transition: all 0.2s ease;
+        }
+        .btn-gradient-success:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: scale(1.02);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            color: white;
+        }
+        .course-description {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="portal-header">
+            <h1 class="header-title">🎓 Academy Learning Portal</h1>
+            <p class="lead text-secondary">Expand your knowledge and upgrade your skills with our expert courses.</p>
+        </div>
+
+        <div class="row mt-5">
+            {% for course in courses %}
+                <div class="col-md-4 mb-4">
+                    <div class="glass-card p-4">
+                        <div>
+                            <h3 class="h4 text-light mb-3">📘 {{ course.name }}</h3>
+                            <p class="course-description mb-4">{{ course.description|truncatechars:120 }}</p>
+                        </div>
+                        <div class="mt-auto pt-3">
+                            <a href="{% url 'course:course_details' course.id %}" class="btn btn-gradient-success w-100">View Course Details →</a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center mt-5">
+                    <div class="glass-card p-5">
+                        <h3 class="text-warning">No courses available.</h3>
+                        <p class="text-secondary mt-2">Please check back later or register some courses in the admin panel.</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

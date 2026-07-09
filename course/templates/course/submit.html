@@ -1,0 +1,90 @@
+{% load django_bootstrap5 %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Answer</title>
+    {% bootstrap_css %}
+    {% bootstrap_javascript %}
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .submit-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px 0 rgba(0, 0, 0, 0.3);
+            padding: 3rem;
+            max-width: 600px;
+            width: 100%;
+        }
+        .btn-gradient-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 10px 24px;
+            transition: all 0.2s ease;
+        }
+        .btn-gradient-success:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: scale(1.02);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            color: white;
+        }
+        .btn-gradient-secondary {
+            background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 10px 24px;
+            transition: all 0.2s ease;
+        }
+        .btn-gradient-secondary:hover {
+            background: linear-gradient(135deg, #475569 0%, #334155 100%);
+            transform: scale(1.02);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container d-flex justify-content-center">
+        <div class="submit-card">
+            <h2 class="h4 text-info mb-4">📝 Question Details</h2>
+            <p class="lead text-light mb-4">{{ question.question_text }}</p>
+            
+            <form action="{% url 'course:submit' question.id %}" method="post">
+                {% csrf_token %}
+                <div class="mb-4">
+                    {% for choice in question.choice_set.all %}
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="choice" id="choice_{{ choice.id }}" value="{{ choice.id }}" required>
+                            <label class="form-check-label text-secondary fs-5" for="choice_{{ choice.id }}">
+                                {{ choice.choice_text }}
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-gradient-success">Submit Answer</button>
+                    <a href="{% url 'course:course_list' %}" class="btn btn-gradient-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
