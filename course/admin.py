@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Instructor, Learner, Course, Lesson, Question, Choice, Submission
+from .models import Instructor, Learner, Course, Lesson, Question, Choice, Submission, Enrollment
 
 class ChoiceInline(admin.TabularInline):
     model = Choice
@@ -24,6 +24,7 @@ class CourseAdmin(admin.ModelAdmin):
 admin.site.register(Question, QuestionAdmin)
 admin.site.register(Choice)
 admin.site.register(Submission)
+admin.site.register(Enrollment)
 admin.site.register(Lesson, LessonAdmin)
 admin.site.register(Course, CourseAdmin)
 admin.site.register(Instructor)

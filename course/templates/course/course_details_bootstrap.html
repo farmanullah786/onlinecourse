@@ -55,11 +55,14 @@
             border-radius: 10px;
             padding: 10px 24px;
             transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
         }
         .btn-gradient-success:hover {
             background: linear-gradient(135deg, #059669 0%, #047857 100%);
             transform: scale(1.02);
             box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            color: white;
         }
         .btn-gradient-secondary {
             background: linear-gradient(135deg, #64748b 0%, #475569 100%);
@@ -69,10 +72,13 @@
             border-radius: 10px;
             padding: 10px 24px;
             transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
         }
         .btn-gradient-secondary:hover {
             background: linear-gradient(135deg, #475569 0%, #334155 100%);
             transform: scale(1.02);
+            color: white;
         }
         .form-check-input:checked {
             background-color: #10b981;
@@ -83,53 +89,83 @@
 <body>
     <div class="container mt-5">
         <div class="glass-card p-5 mb-4">
-            <h1 class="header-gradient mb-3">{{ course.name }}</h1>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1 class="header-gradient mb-0">{{ course.name }}</h1>
+                {% if not is_enrolled %}
+                    <a href="{% url 'course:enroll' course.id %}" class="btn btn-gradient-success">Enroll in Course</a>
+                {% else %}
+                    <span class="badge bg-success p-2 fs-6">Enrolled</span>
+                {% endif %}
+            </div>
             <p class="lead text-secondary">{{ course.description }}</p>
             
             <hr class="my-4" style="border-color: rgba(255,255,255,0.1);">
 
             <h2 class="h3 text-success mb-4">Lessons & Course Material</h2>
-            <div class="row">
-                {% for lesson in lessons %}
-                    <div class="col-12 mb-4">
-                        <div class="lesson-card p-4">
-                            <h3 class="h4 text-info mb-3">📖 {{ lesson.title }}</h3>
-                            
-                            <!-- Questions for this lesson -->
-                            {% if lesson.question_set.all %}
-                                <div class="mt-4">
-                                    <h4 class="h5 text-warning mb-3">📝 Lesson Quiz:</h4>
-                                    {% for question in lesson.question_set.all %}
-                                        <div class="quiz-card p-4 mb-3">
-                                            <h5 class="h6 mb-3 text-light">{{ forloop.counter }}. {{ question.question_text }}</h5>
-                                            <form action="{% url 'course:submit' question.id %}" method="post">
-                                                {% csrf_token %}
-                                                <div class="mb-3">
-                                                    {% for choice in question.choice_set.all %}
-                                                        <div class="form-check mb-2">
-                                                            <input class="form-check-input" type="radio" name="choice" id="choice_{{ choice.id }}" value="{{ choice.id }}" required>
-                                                            <label class="form-check-label text-secondary" for="choice_{{ choice.id }}">
-                                                                {{ choice.choice_text }}
-                                                            </label>
-                                                        </div>
-                                                    {% endfor %}
+            
+            {% if is_enrolled %}
+                <form action="{% url 'course:submit' course.id %}" method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        {% for lesson in lessons %}
+                            <div class="col-12 mb-4">
+                                <div class="lesson-card p-4">
+                                    <h3 class="h4 text-info mb-3">📖 {{ lesson.title }}</h3>
+                                    
+                                    <!-- Questions for this lesson -->
+                                    {% if lesson.question_set.all %}
+                                        <div class="mt-4">
+                                            <h4 class="h5 text-warning mb-3">Lesson Quiz:</h4>
+                                            {% for question in lesson.question_set.all %}
+                                                <div class="quiz-card p-4 mb-3">
+                                                    <h5 class="h6 mb-3 text-light">{{ forloop.counter }}. {{ question.question_text }}</h5>
+                                                    <div class="mb-3">
+                                                        {% for choice in question.choice_set.all %}
+                                                            <div class="form-check mb-2">
+                                                                <input class="form-check-input" type="checkbox" name="choice_{{ choice.id }}" id="choice_{{ choice.id }}" value="{{ choice.id }}">
+                                                                <label class="form-check-label text-secondary" for="choice_{{ choice.id }}">
+                                                                    {{ choice.choice_text }}
+                                                                </label>
+                                                            </div>
+                                                        {% endfor %}
+                                                    </div>
                                                 </div>
-                                                <button type="submit" class="btn btn-gradient-success btn-sm">Submit Answer</button>
-                                            </form>
+                                            {% endfor %}
                                         </div>
-                                    {% endfor %}
+                                    {% else %}
+                                        <p class="text-muted mb-0">No quiz questions available for this lesson.</p>
+                                    {% endif %}
                                 </div>
-                            {% else %}
-                                <p class="text-muted mb-0">No quiz questions available for this lesson.</p>
-                            {% endif %}
+                            </div>
+                        {% empty %}
+                            <div class="col-12">
+                                <div class="alert alert-warning">No lessons available for this course yet.</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if lessons %}
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-gradient-success btn-lg">Submit Exam</button>
                         </div>
-                    </div>
-                {% empty %}
-                    <div class="col-12">
-                        <div class="alert alert-warning">No lessons available for this course yet.</div>
-                    </div>
-                {% endfor %}
-            </div>
+                    {% endif %}
+                </form>
+            {% else %}
+                <div class="row">
+                    {% for lesson in lessons %}
+                        <div class="col-12 mb-4">
+                            <div class="lesson-card p-4">
+                                <h3 class="h4 text-info mb-0">📖 {{ lesson.title }}</h3>
+                                <p class="text-muted mt-2 mb-0">Please enroll in the course to view lesson quiz questions and submit the exam.</p>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="col-12">
+                            <div class="alert alert-warning">No lessons available for this course yet.</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
 
             <div class="mt-4">
                 <a href="{% url 'course:course_list' %}" class="btn btn-gradient-secondary">← Back to Courses</a>
